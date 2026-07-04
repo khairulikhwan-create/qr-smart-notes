@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Settings | QR Smart Notes</title>
+
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    background:#eef3fb;
+    font-family:Poppins,sans-serif;
+}
+
+.settings-page{
+    max-width:900px;
+    margin:50px auto;
+    padding:30px;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.top h1{
+    color:#1e3a8a;
+}
+
+.top a{
+    text-decoration:none;
+    background:#2563eb;
+    color:white;
+    padding:12px 20px;
+    border-radius:10px;
+    font-weight:600;
+}
+
+.panel{
+    background:white;
+    padding:35px;
+    border-radius:20px;
+    box-shadow:0 15px 35px rgba(0,0,0,.08);
+    margin-bottom:25px;
+}
+
+.panel h2{
+    color:#2563eb;
+    margin-bottom:20px;
+}
+
+.setting{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 0;
+    border-bottom:1px solid #eee;
+}
+
+.setting:last-child{
+    border-bottom:none;
+}
+
+.setting h3{
+    color:#1e3a8a;
+    margin-bottom:5px;
+}
+
+.setting p{
+    color:#64748b;
+    font-size:14px;
+}
+
+.switch{
+    position:relative;
+    display:inline-block;
+    width:60px;
+    height:34px;
+}
+
+.switch input{
+    display:none;
+}
+
+.slider{
+    position:absolute;
+    cursor:pointer;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    background:#cbd5e1;
+    transition:.4s;
+    border-radius:34px;
+}
+
+.slider:before{
+    position:absolute;
+    content:"";
+    height:26px;
+    width:26px;
+    left:4px;
+    bottom:4px;
+    background:white;
+    transition:.4s;
+    border-radius:50%;
+}
+
+input:checked + .slider{
+    background:#2563eb;
+}
+
+input:checked + .slider:before{
+    transform:translateX(26px);
+}
+
+.danger{
+    background:white;
+    padding:35px;
+    border-radius:20px;
+    box-shadow:0 15px 35px rgba(0,0,0,.08);
+}
+
+.danger h2{
+    color:#ef4444;
+    margin-bottom:15px;
+}
+
+.danger p{
+    color:#64748b;
+    margin-bottom:20px;
+}
+
+.danger button{
+    padding:14px 22px;
+    border:none;
+    border-radius:10px;
+    background:#ef4444;
+    color:white;
+    cursor:pointer;
+    font-weight:600;
+}
+
+body.dark{
+    background:#0f172a;
+    color:white;
+}
+
+body.dark .panel,
+body.dark .danger{
+    background:#1e293b;
+}
+
+body.dark .top h1,
+body.dark .setting h3{
+    color:white;
+}
+
+body.dark .setting{
+    border-color:#334155;
+}
+
+body.dark .setting p,
+body.dark .danger p{
+    color:#cbd5e1;
+}
+
+@media(max-width:700px){
+    .settings-page{
+        padding:20px;
+        margin:20px auto;
+    }
+
+    .top{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .setting{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="settings-page">
+
+    <div class="top">
+        <h1>⚙ Settings</h1>
+        <a href="dashboard.html">← Dashboard</a>
+    </div>
+
+    <div class="panel">
+
+        <h2>Appearance</h2>
+
+        <div class="setting">
+
+            <div>
+                <h3>Dark Mode</h3>
+                <p>Switch between light and dark interface.</p>
+            </div>
+
+            <label class="switch">
+                <input type="checkbox" id="darkToggle">
+                <span class="slider"></span>
+            </label>
+
+        </div>
+
+        <div class="setting">
+
+            <div>
+                <h3>Compact Layout</h3>
+                <p>Reduce spacing for smaller screens.</p>
+            </div>
+
+            <label class="switch">
+                <input type="checkbox" id="compactToggle">
+                <span class="slider"></span>
+            </label>
+
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Account</h2>
+
+        <div class="setting">
+
+            <div>
+                <h3>Current User</h3>
+                <p id="userInfo">Loading...</p>
+            </div>
+
+        </div>
+
+        <div class="setting">
+
+            <div>
+                <h3>Remember Login</h3>
+                <p>Your login is saved in this browser.</p>
+            </div>
+
+            <label class="switch">
+                <input type="checkbox" checked>
+                <span class="slider"></span>
+            </label>
+
+        </div>
+
+    </div>
+
+    <div class="danger">
+
+        <h2>Danger Zone</h2>
+
+        <p>
+            Clear all notes saved in this browser for your account.
+        </p>
+
+        <button onclick="clearMyNotes()">
+            Delete My Notes
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+if(!currentUser){
+    window.location = "login.html";
+}
+
+document.getElementById("userInfo").innerHTML =
+currentUser.name + " • " + currentUser.email;
+
+let darkToggle = document.getElementById("darkToggle");
+
+if(localStorage.getItem("theme") === "dark"){
+    document.body.classList.add("dark");
+    darkToggle.checked = true;
+}
+
+darkToggle.onchange = function(){
+    document.body.classList.toggle("dark");
+
+    if(document.body.classList.contains("dark")){
+        localStorage.setItem("theme","dark");
+    }else{
+        localStorage.setItem("theme","light");
+    }
+}
+
+let compactToggle = document.getElementById("compactToggle");
+
+if(localStorage.getItem("compact") === "yes"){
+    compactToggle.checked = true;
+    document.body.style.fontSize = "14px";
+}
+
+compactToggle.onchange = function(){
+    if(compactToggle.checked){
+        localStorage.setItem("compact","yes");
+        document.body.style.fontSize = "14px";
+    }else{
+        localStorage.setItem("compact","no");
+        document.body.style.fontSize = "16px";
+    }
+}
+
+function clearMyNotes(){
+
+    let confirmDelete = confirm("Delete all your notes? This cannot be undone.");
+
+    if(!confirmDelete){
+        return;
+    }
+
+    let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+    notes = notes.filter(note => note.userEmail !== currentUser.email);
+
+    localStorage.setItem("notes", JSON.stringify(notes));
+
+    alert("Your notes have been deleted.");
+
+    window.location = "dashboard.html";
+}
+</script>
+
+</body>
+</html>

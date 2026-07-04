@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Notes | QR Smart Notes</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    background:#eef3fb;
+    font-family:Poppins,sans-serif;
+}
+
+.notes-page{
+    padding:40px;
+    min-height:100vh;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.top h1{
+    color:#1e3a8a;
+}
+
+.top a{
+    text-decoration:none;
+    background:#2563eb;
+    color:white;
+    padding:12px 20px;
+    border-radius:10px;
+    font-weight:600;
+}
+
+.search-box{
+    width:100%;
+    padding:15px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    font-size:16px;
+    margin-bottom:30px;
+}
+
+.notes-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:25px;
+}
+
+.note{
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.note h2{
+    color:#2563eb;
+    margin-bottom:10px;
+}
+
+.note p{
+    color:#555;
+    margin-bottom:15px;
+    line-height:1.6;
+}
+
+.note small{
+    color:#777;
+}
+
+.actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.actions button,
+.actions a{
+    border:none;
+    padding:10px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:600;
+}
+
+.open{
+    background:#2563eb;
+    color:white;
+}
+
+.edit{
+    background:#10b981;
+    color:white;
+}
+
+.delete{
+    background:#ef4444;
+    color:white;
+}
+
+.fav{
+    background:#f59e0b;
+    color:white;
+}
+
+.empty{
+    text-align:center;
+    padding:80px;
+    background:white;
+    border-radius:20px;
+    color:#777;
+    grid-column:1 / -1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="notes-page">
+
+    <div class="top">
+        <h1>📚 My Notes</h1>
+        <a href="upload.html">+ Upload Note</a>
+    </div>
+
+    <input 
+        type="text" 
+        id="search" 
+        class="search-box" 
+        placeholder="🔍 Search notes..." 
+        onkeyup="displayNotes()"
+    >
+
+    <div id="notesList" class="notes-grid"></div>
+
+</div>
+
+<script>
+let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+if(!currentUser){
+    window.location = "login.html";
+}
+
+function getNotes(){
+    return JSON.parse(localStorage.getItem("notes")) || [];
+}
+
+function saveNotes(notes){
+    localStorage.setItem("notes", JSON.stringify(notes));
+}
+
+function displayNotes(){
+
+    let allNotes = getNotes();
+
+    let keyword = document.getElementById("search").value.toLowerCase();
+
+    let notes = allNotes.filter(note => note.userEmail === currentUser.email);
+
+    notes = notes.filter(note =>
+        note.title.toLowerCase().includes(keyword) ||
+        note.subject.toLowerCase().includes(keyword) ||
+        note.content.toLowerCase().includes(keyword)
+    );
+
+    let container = document.getElementById("notesList");
+
+    container.innerHTML = "";
+
+    if(notes.length === 0){
+        container.innerHTML = `
+            <div class="empty">
+                No notes found. Upload your first note.
+            </div>
+        `;
+        return;
+    }
+
+    notes.forEach(note => {
+
+        container.innerHTML += `
+            <div class="note">
+
+                <h2>${note.title}</h2>
+
+                <p>${note.content.substring(0,90)}...</p>
+
+                <small>${note.subject} • ${note.created}</small>
+
+                <div class="actions">
+
+                    <a class="open" href="view-note.html?id=${note.id}">
+                        Open
+                    </a>
+
+                    <a class="edit" href="edit-note.html?id=${note.id}">
+                        Edit
+                    </a>
+
+                    <button class="fav" onclick="toggleFavourite(${note.id})">
+                        ${note.favourite ? "★ Favourite" : "☆ Favourite"}
+                    </button>
+
+                    <button class="delete" onclick="deleteNote(${note.id})">
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+    });
+
+}
+
+function deleteNote(id){
+
+    let notes = getNotes();
+
+    let confirmDelete = confirm("Are you sure you want to delete this note?");
+
+    if(!confirmDelete){
+        return;
+    }
+
+    notes = notes.filter(note => note.id !== id);
+
+    saveNotes(notes);
+
+    displayNotes();
+
+}
+
+function toggleFavourite(id){
+
+    let notes = getNotes();
+
+    notes.forEach(note => {
+        if(note.id === id){
+            note.favourite = !note.favourite;
+        }
+    });
+
+    saveNotes(notes);
+
+    displayNotes();
+
+}
+
+displayNotes();
+</script>
+
+</body>
+</html>

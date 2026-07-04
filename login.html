@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login | QR Smart Notes</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+.auth-page{
+
+min-height:100vh;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+background:linear-gradient(135deg,#dbeafe,#f8fafc);
+
+padding:40px;
+
+}
+
+.auth-box{
+
+width:420px;
+
+background:white;
+
+padding:40px;
+
+border-radius:20px;
+
+box-shadow:0 20px 40px rgba(0,0,0,.08);
+
+}
+
+.auth-box h1{
+
+text-align:center;
+
+margin-bottom:30px;
+
+color:#2563eb;
+
+}
+
+.auth-box input{
+
+width:100%;
+
+padding:15px;
+
+margin-bottom:20px;
+
+border-radius:10px;
+
+border:1px solid #ddd;
+
+font-size:15px;
+
+}
+
+.auth-box button{
+
+width:100%;
+
+padding:15px;
+
+background:#2563eb;
+
+color:white;
+
+border:none;
+
+border-radius:10px;
+
+cursor:pointer;
+
+font-size:16px;
+
+font-weight:600;
+
+}
+
+.auth-box button:hover{
+
+background:#1d4ed8;
+
+}
+
+.auth-box p{
+
+margin-top:20px;
+
+text-align:center;
+
+}
+
+.auth-box a{
+
+text-decoration:none;
+
+color:#2563eb;
+
+font-weight:600;
+
+}
+
+.error{
+
+margin-top:15px;
+
+color:red;
+
+text-align:center;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="auth-page">
+
+<div class="auth-box">
+
+<h1>Login</h1>
+
+<input
+type="email"
+id="email"
+placeholder="Email">
+
+<input
+type="password"
+id="password"
+placeholder="Password">
+
+<button onclick="loginUser()">
+
+Login
+
+</button>
+
+<div class="error" id="error"></div>
+
+<p>
+
+Don't have an account?
+
+<a href="register.html">
+
+Register
+
+</a>
+
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+function loginUser(){
+
+let email=document.getElementById("email").value;
+
+let password=document.getElementById("password").value;
+
+let users=JSON.parse(localStorage.getItem("users"))||[];
+
+let found=users.find(user=>user.email===email && user.password===password);
+
+if(found){
+
+localStorage.setItem("currentUser",JSON.stringify(found));
+
+window.location="dashboard.html";
+
+}else{
+
+document.getElementById("error").innerHTML="Invalid Email or Password.";
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>

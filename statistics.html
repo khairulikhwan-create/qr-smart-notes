@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Statistics | QR Smart Notes</title>
+
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    background:#eef3fb;
+    font-family:Poppins,sans-serif;
+    margin:0;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:40px;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.header h1{
+    color:#1e3a8a;
+}
+
+.back{
+    text-decoration:none;
+    background:#2563eb;
+    color:white;
+    padding:12px 20px;
+    border-radius:10px;
+    font-weight:600;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:25px;
+    margin-bottom:30px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.card h3{
+    color:#64748b;
+    margin-bottom:10px;
+}
+
+.card h2{
+    color:#2563eb;
+    font-size:38px;
+}
+
+.chart-box{
+    background:white;
+    padding:35px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+    margin-bottom:30px;
+}
+
+.chart-box h2{
+    color:#1e3a8a;
+    margin-bottom:25px;
+}
+
+.table-box{
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.table-box h2{
+    color:#1e3a8a;
+    margin-bottom:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#2563eb;
+    color:white;
+    padding:15px;
+    text-align:left;
+}
+
+td{
+    padding:15px;
+    border-bottom:1px solid #eee;
+}
+
+.empty{
+    padding:40px;
+    text-align:center;
+    color:#64748b;
+}
+
+@media(max-width:800px){
+    .container{
+        padding:20px;
+    }
+
+    .header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    table{
+        display:block;
+        overflow:auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📈 Statistics</h1>
+        <a href="dashboard.html" class="back">← Dashboard</a>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Notes</h3>
+            <h2 id="totalNotes">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Favourite Notes</h3>
+            <h2 id="favNotes">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Subjects</h3>
+            <h2 id="subjects">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>PDF Notes</h3>
+            <h2 id="pdfNotes">0</h2>
+        </div>
+
+    </div>
+
+    <div class="chart-box">
+        <h2>Notes by Subject</h2>
+        <canvas id="subjectChart"></canvas>
+    </div>
+
+    <div class="table-box">
+
+        <h2>Recent Notes</h2>
+
+        <div id="tableArea"></div>
+
+    </div>
+
+</div>
+
+<script>
+let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+if(!currentUser){
+    window.location = "login.html";
+}
+
+let allNotes = JSON.parse(localStorage.getItem("notes")) || [];
+
+let notes = allNotes.filter(note => note.userEmail === currentUser.email);
+
+document.getElementById("totalNotes").innerHTML = notes.length;
+
+document.getElementById("favNotes").innerHTML =
+notes.filter(note => note.favourite).length;
+
+let subjectList = [...new Set(notes.map(note => note.subject))];
+
+document.getElementById("subjects").innerHTML = subjectList.length;
+
+document.getElementById("pdfNotes").innerHTML =
+notes.filter(note => note.pdf).length;
+
+let subjectCount = {};
+
+notes.forEach(note => {
+    if(!subjectCount[note.subject]){
+        subjectCount[note.subject] = 0;
+    }
+    subjectCount[note.subject]++;
+});
+
+new Chart(document.getElementById("subjectChart"), {
+    type: "bar",
+    data: {
+        labels: Object.keys(subjectCount),
+        datasets: [{
+            label: "Notes",
+            data: Object.values(subjectCount)
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+let tableArea = document.getElementById("tableArea");
+
+if(notes.length === 0){
+
+    tableArea.innerHTML = `
+        <div class="empty">
+            No notes available yet.
+        </div>
+    `;
+
+}else{
+
+    let html = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th>Favourite</th>
+                    <th>PDF</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    notes.slice().reverse().forEach(note => {
+
+        html += `
+            <tr>
+                <td>${note.title}</td>
+                <td>${note.subject}</td>
+                <td>${note.created}</td>
+                <td>${note.favourite ? "⭐" : "-"}</td>
+                <td>${note.pdf ? "Yes" : "No"}</td>
+            </tr>
+        `;
+
+    });
+
+    html += `
+            </tbody>
+        </table>
+    `;
+
+    tableArea.innerHTML = html;
+
+}
+</script>
+
+</body>
+</html>

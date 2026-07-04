@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Register | QR Smart Notes</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+.auth-page{
+
+min-height:100vh;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+background:linear-gradient(135deg,#dbeafe,#f8fafc);
+
+padding:40px;
+
+}
+
+.auth-box{
+
+width:450px;
+
+background:white;
+
+padding:40px;
+
+border-radius:20px;
+
+box-shadow:0 20px 40px rgba(0,0,0,.08);
+
+}
+
+.auth-box h1{
+
+text-align:center;
+
+margin-bottom:30px;
+
+color:#2563eb;
+
+}
+
+.auth-box input{
+
+width:100%;
+
+padding:15px;
+
+margin-bottom:18px;
+
+border:1px solid #ddd;
+
+border-radius:10px;
+
+font-size:15px;
+
+}
+
+.auth-box button{
+
+width:100%;
+
+padding:15px;
+
+background:#2563eb;
+
+color:white;
+
+border:none;
+
+border-radius:10px;
+
+cursor:pointer;
+
+font-size:16px;
+
+font-weight:600;
+
+}
+
+.auth-box button:hover{
+
+background:#1d4ed8;
+
+}
+
+.auth-box p{
+
+text-align:center;
+
+margin-top:20px;
+
+}
+
+.auth-box a{
+
+text-decoration:none;
+
+color:#2563eb;
+
+font-weight:600;
+
+}
+
+.message{
+
+text-align:center;
+
+margin-top:15px;
+
+font-weight:600;
+
+}
+
+.success{
+
+color:green;
+
+}
+
+.error{
+
+color:red;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="auth-page">
+
+<div class="auth-box">
+
+<h1>Create Account</h1>
+
+<input
+type="text"
+id="name"
+placeholder="Full Name">
+
+<input
+type="email"
+id="email"
+placeholder="Email Address">
+
+<input
+type="password"
+id="password"
+placeholder="Password">
+
+<input
+type="password"
+id="confirm"
+placeholder="Confirm Password">
+
+<button onclick="registerUser()">
+
+Create Account
+
+</button>
+
+<div id="message" class="message"></div>
+
+<p>
+
+Already have an account?
+
+<a href="login.html">
+
+Login
+
+</a>
+
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+function registerUser(){
+
+let name=document.getElementById("name").value.trim();
+
+let email=document.getElementById("email").value.trim();
+
+let password=document.getElementById("password").value;
+
+let confirm=document.getElementById("confirm").value;
+
+let message=document.getElementById("message");
+
+message.className="message";
+
+if(name==="" || email==="" || password===""){
+
+message.classList.add("error");
+
+message.innerHTML="Please fill in all fields.";
+
+return;
+
+}
+
+if(password!==confirm){
+
+message.classList.add("error");
+
+message.innerHTML="Password does not match.";
+
+return;
+
+}
+
+let users=JSON.parse(localStorage.getItem("users"))||[];
+
+let exists=users.find(user=>user.email===email);
+
+if(exists){
+
+message.classList.add("error");
+
+message.innerHTML="Email already registered.";
+
+return;
+
+}
+
+users.push({
+
+id:Date.now(),
+
+name:name,
+
+email:email,
+
+password:password
+
+});
+
+localStorage.setItem("users",JSON.stringify(users));
+
+message.classList.add("success");
+
+message.innerHTML="Registration successful! Redirecting...";
+
+setTimeout(function(){
+
+window.location="login.html";
+
+},1500);
+
+}
+
+</script>
+
+</body>
+
+</html>

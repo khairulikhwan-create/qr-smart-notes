@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Upload Note</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+background:#eef3fb;
+font-family:Poppins,sans-serif;
+}
+
+.container{
+
+max-width:750px;
+
+margin:40px auto;
+
+background:white;
+
+padding:35px;
+
+border-radius:20px;
+
+box-shadow:0 10px 30px rgba(0,0,0,.08);
+
+}
+
+h1{
+
+color:#2563eb;
+
+margin-bottom:25px;
+
+}
+
+input,
+select,
+textarea{
+
+width:100%;
+
+padding:15px;
+
+margin-bottom:18px;
+
+border:1px solid #ddd;
+
+border-radius:10px;
+
+font-size:15px;
+
+}
+
+textarea{
+
+height:200px;
+
+resize:none;
+
+}
+
+button{
+
+width:100%;
+
+padding:15px;
+
+background:#2563eb;
+
+color:white;
+
+border:none;
+
+border-radius:10px;
+
+font-size:16px;
+
+cursor:pointer;
+
+}
+
+button:hover{
+
+background:#1d4ed8;
+
+}
+
+.back{
+
+display:inline-block;
+
+margin-bottom:20px;
+
+text-decoration:none;
+
+color:#2563eb;
+
+font-weight:600;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="dashboard.html" class="back">
+
+← Dashboard
+
+</a>
+
+<h1>
+
+📚 Upload Note
+
+</h1>
+
+<input
+id="title"
+placeholder="Note Title">
+
+<select id="subject">
+
+<option>HTML</option>
+
+<option>CSS</option>
+
+<option>JavaScript</option>
+
+<option>Accounting</option>
+
+<option>Business</option>
+
+<option>Science</option>
+
+</select>
+
+<textarea
+id="content"
+placeholder="Write your note..."></textarea>
+
+<label>
+
+Upload PDF (Optional)
+
+</label>
+
+<input
+type="file"
+id="pdf"
+accept=".pdf">
+
+<button onclick="saveNote()">
+
+Save Note
+
+</button>
+
+</div>
+
+<script>
+
+let currentUser=JSON.parse(localStorage.getItem("currentUser"));
+
+if(!currentUser){
+
+window.location="login.html";
+
+}
+
+function saveNote(){
+
+let title=document.getElementById("title").value;
+
+let subject=document.getElementById("subject").value;
+
+let content=document.getElementById("content").value;
+
+let pdf=document.getElementById("pdf").files[0];
+
+let notes=JSON.parse(localStorage.getItem("notes"))||[];
+
+let reader=new FileReader();
+
+reader.onload=function(){
+
+notes.push({
+
+id:Date.now(),
+
+userEmail:currentUser.email,
+
+title,
+
+subject,
+
+content,
+
+pdf:reader.result,
+
+created:new Date().toLocaleDateString(),
+
+favourite:false
+
+});
+
+localStorage.setItem("notes",JSON.stringify(notes));
+
+alert("Note Saved!");
+
+window.location="notes.html";
+
+}
+
+if(pdf){
+
+reader.readAsDataURL(pdf);
+
+}else{
+
+notes.push({
+
+id:Date.now(),
+
+userEmail:currentUser.email,
+
+title,
+
+subject,
+
+content,
+
+pdf:null,
+
+created:new Date().toLocaleDateString(),
+
+favourite:false
+
+});
+
+localStorage.setItem("notes",JSON.stringify(notes));
+
+alert("Note Saved!");
+
+window.location="notes.html";
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>

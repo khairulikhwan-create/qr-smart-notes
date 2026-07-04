@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>View Note | QR Smart Notes</title>
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{background:#eef3fb;font-family:Poppins,sans-serif}
+.view-page{max-width:950px;margin:0 auto;padding:40px}
+.back{display:inline-block;margin-bottom:20px;text-decoration:none;color:#2563eb;font-weight:600}
+.note-box{background:white;padding:35px;border-radius:20px;box-shadow:0 15px 35px rgba(0,0,0,.08)}
+.note-box h1{color:#1e3a8a;margin-bottom:10px}
+.note-box small{color:#777}
+.note-content{margin-top:30px;line-height:1.9;white-space:pre-wrap;color:#444}
+.note-content h2{color:#1e3a8a;margin-top:25px}
+iframe{margin-top:15px}
+.qr-section{margin-top:35px;padding-top:25px;border-top:1px solid #eee}
+.qr-section button{padding:14px 22px;border:none;border-radius:10px;background:#2563eb;color:white;cursor:pointer;font-weight:600;margin:5px}
+.qr-section button:hover{background:#1d4ed8}
+#qrcode{margin-top:25px}
+.not-found{background:white;padding:50px;border-radius:20px;text-align:center;color:#777}
+@media(max-width:700px){.view-page{padding:20px}.note-box{padding:25px}.qr-section button{width:100%}}
+</style>
+</head>
+
+<body>
+
+<div class="view-page">
+<a href="notes.html" class="back">← Back to Notes</a>
+<div id="noteArea"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+let currentUser=JSON.parse(localStorage.getItem("currentUser"));
+
+if(!currentUser){
+    window.location="login.html";
+}
+
+let params=new URLSearchParams(window.location.search);
+let noteId=params.get("id");
+
+let notes=JSON.parse(localStorage.getItem("notes"))||[];
+let note=notes.find(n=>n.id==noteId && n.userEmail===currentUser.email);
+
+let area=document.getElementById("noteArea");
+
+if(!note){
+    area.innerHTML=`
+    <div class="not-found">
+        <h2>Note not found</h2>
+        <p>This note does not exist or you do not have access.</p>
+    </div>
+    `;
+}else{
+    area.innerHTML=`
+    <div class="note-box">
+        <h1>${note.title}</h1>
+        <small>${note.subject} • ${note.created}</small>
+
+        <div class="note-content">
+${note.content}
+
+${note.pdf ? `
+<br><br>
+<h2>📄 PDF Attachment</h2>
+<iframe src="${note.pdf}" width="100%" height="600" style="border:none;border-radius:10px;"></iframe>
+` : ""}
+        </div>
+
+        <div class="qr-section">
+            <button onclick="generateQR()">📷 Generate QR</button>
+            <button onclick="downloadQR()">⬇ Download QR</button>
+            <button onclick="window.print()">🖨️ Print Note</button>
+            <a href="edit-note.html?id=${note.id}">
+                <button>✏️ Edit</button>
+            </a>
+            <div id="qrcode"></div>
+        </div>
+    </div>
+    `;
+}
+
+function generateQR(){
+    let qr=document.getElementById("qrcode");
+    qr.innerHTML="";
+    new QRCode(qr,{
+        text:window.location.href,
+        width:220,
+        height:220
+    });
+}
+
+function downloadQR(){
+    let qrImg=document.querySelector("#qrcode img");
+
+    if(!qrImg){
+        alert("Generate QR first.");
+        return;
+    }
+
+    let link=document.createElement("a");
+    link.href=qrImg.src;
+    link.download="qr-smart-note.png";
+    link.click();
+}
+</script>
+
+</body>
+</html>

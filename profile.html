@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Profile | QR Smart Notes</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+background:#eef3fb;
+}
+
+.profile-page{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:40px;
+}
+
+.profile-box{
+width:520px;
+background:white;
+padding:40px;
+border-radius:20px;
+box-shadow:0 15px 35px rgba(0,0,0,.08);
+text-align:center;
+}
+
+.avatar{
+width:110px;
+height:110px;
+border-radius:50%;
+background:#2563eb;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:45px;
+margin:0 auto 20px;
+}
+
+.profile-box h1{
+color:#1e3a8a;
+margin-bottom:10px;
+}
+
+.profile-box p{
+color:#666;
+margin-bottom:15px;
+}
+
+.info{
+background:#f8fafc;
+padding:18px;
+border-radius:12px;
+margin:20px 0;
+text-align:left;
+}
+
+.info strong{
+color:#1e3a8a;
+}
+
+.btns{
+display:flex;
+gap:12px;
+margin-top:25px;
+flex-wrap:wrap;
+}
+
+.btns a,
+.btns button{
+flex:1;
+text-align:center;
+padding:13px;
+border:none;
+border-radius:10px;
+text-decoration:none;
+cursor:pointer;
+font-weight:600;
+}
+
+.back{
+background:#2563eb;
+color:white;
+}
+
+.logout{
+background:#ef4444;
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="profile-page">
+
+<div class="profile-box">
+
+<div class="avatar" id="avatar">👤</div>
+
+<h1 id="name">User</h1>
+
+<p id="email">email@example.com</p>
+
+<div class="info">
+
+<p><strong>Total Notes:</strong> <span id="totalNotes">0</span></p>
+
+<p><strong>Favourite Notes:</strong> <span id="favNotes">0</span></p>
+
+</div>
+
+<div class="btns">
+
+<a href="dashboard.html" class="back">Dashboard</a>
+
+<a href="notes.html" class="back">My Notes</a>
+
+<button class="logout" onclick="logout()">Logout</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let currentUser=JSON.parse(localStorage.getItem("currentUser"));
+
+if(!currentUser){
+window.location="login.html";
+}
+
+document.getElementById("name").innerHTML=currentUser.name;
+
+document.getElementById("email").innerHTML=currentUser.email;
+
+document.getElementById("avatar").innerHTML=currentUser.name.charAt(0).toUpperCase();
+
+let notes=JSON.parse(localStorage.getItem("notes"))||[];
+
+let myNotes=notes.filter(note=>note.userEmail===currentUser.email);
+
+document.getElementById("totalNotes").innerHTML=myNotes.length;
+
+document.getElementById("favNotes").innerHTML=myNotes.filter(n=>n.favourite).length;
+
+function logout(){
+
+localStorage.removeItem("currentUser");
+
+window.location="login.html";
+
+}
+
+</script>
+
+</body>
+</html>

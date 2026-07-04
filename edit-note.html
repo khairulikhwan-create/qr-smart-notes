@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Edit Note | QR Smart Notes</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+background:#eef3fb;
+font-family:Poppins,sans-serif;
+}
+
+.container{
+max-width:800px;
+margin:50px auto;
+background:white;
+padding:40px;
+border-radius:20px;
+box-shadow:0 15px 35px rgba(0,0,0,.08);
+}
+
+h1{
+color:#2563eb;
+margin-bottom:25px;
+}
+
+input,select,textarea{
+
+width:100%;
+padding:15px;
+margin-bottom:20px;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:15px;
+
+}
+
+textarea{
+
+height:220px;
+resize:none;
+
+}
+
+button{
+
+padding:15px 25px;
+border:none;
+background:#2563eb;
+color:white;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+
+}
+
+.back{
+
+display:inline-block;
+margin-bottom:20px;
+text-decoration:none;
+color:#2563eb;
+font-weight:600;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="notes.html" class="back">
+
+← Back
+
+</a>
+
+<h1>
+
+✏ Edit Note
+
+</h1>
+
+<input
+id="title"
+type="text">
+
+<select id="subject">
+
+<option>HTML</option>
+<option>CSS</option>
+<option>JavaScript</option>
+<option>Mathematics</option>
+<option>Science</option>
+<option>Accounting</option>
+<option>Business</option>
+
+</select>
+
+<textarea id="content"></textarea>
+
+<button onclick="updateNote()">
+
+Save Changes
+
+</button>
+
+</div>
+
+<script>
+
+let params=new URLSearchParams(window.location.search);
+
+let id=params.get("id");
+
+let notes=JSON.parse(localStorage.getItem("notes"))||[];
+
+let note=notes.find(n=>n.id==id);
+
+if(!note){
+
+alert("Note not found");
+
+window.location="notes.html";
+
+}
+
+document.getElementById("title").value=note.title;
+
+document.getElementById("subject").value=note.subject;
+
+document.getElementById("content").value=note.content;
+
+function updateNote(){
+
+note.title=document.getElementById("title").value;
+
+note.subject=document.getElementById("subject").value;
+
+note.content=document.getElementById("content").value;
+
+localStorage.setItem("notes",JSON.stringify(notes));
+
+alert("Note Updated Successfully!");
+
+window.location="notes.html";
+
+}
+
+</script>
+
+</body>
+
+</html>
